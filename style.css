@@ -1,0 +1,28 @@
+body {
+  max-width: 780px;
+  margin: 40px auto;
+  padding: 0 20px;
+  background: #202020;
+  color: #ddd;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #ddd; }
+a:hover { color: #fff; }
+
+header { border-bottom: 1px solid #ccc; padding-bottom: 20px; margin-bottom: 30px; }
+header h1 { margin: 0; font-size: 28px; }
+header p { margin: 4px 0 0; color: #999; font-size: 15px; }
+nav { float: right; margin-top: -45px; }
+nav a { margin-left: 18px; color: #999; text-decoration: none; }
+nav a.on { color: #ddd; border-bottom: 1px solid #ddd; }
+
+h2 { font-size: 30px; }
+h3 { font-size: 24px; }
+.date { color: #999; font-size: 14px; }
+
+pre, code { background: #111; font-family: Consolas, monospace; font-size: 15px; }
+pre { padding: 12px; overflow-x: auto; }
+img { max-width: 100%; }
