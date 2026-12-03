@@ -18,6 +18,24 @@
 <img src="camera1.jpg" alt="Fujifilm FinePix XP130">
 <img src="camera2.jpg" alt="Fujifilm FinePix XP130">
 <img src="camera3.jpg" alt="Fujifilm FinePix XP130">
-  
+
+<p>The first thing I did was run binwalk to find out what architecture the camera has</p>
+
+<img src="binwalk.png" alt="binwalk output">
+
+<p>In the first line we can see the architecture, MIPS. I guessed it was MIPS32 little endian and it fit. It was hard at first though I didnt have the right base address, so the xrefs were wrong and nothing helped, I couldn't make sense of anything. It started to work after I found the real base address</p>
+
+<p>Further down in the output there are RIFF images, so these are resources. binwalk extracted all the images and other resources without problems. I put all the extracted data on my GitHub: <a href="https://github.com/dd1d3/fujifilm-xp130-re">link</a></p>
+
+<img src="files.png" alt="extracted files">  
+
+<p>In one of the txt files (ALCSTR.TXT) there is the string SPCA6350ALCv1, which confirms the SoC. After I took the camera apart, I also found spca6350 on the SoC on the board, but after the a I have other numbers and letters instead of LCv1. Im not sure what LCv1 means.</p>
+
+<img src="alcstr.png" alt="ALCSTR.TXT">
+
+<p>It gets more interesting in another file (USBSTR.TXT). There is SIDC_MODEL = "FinePix XP130 XP131 XP135". This means the XP131 and XP135 might have the same firmware, but Im not sure. If anyone is interested, all the firmware files are available on the <a href="https://www.fujifilm-x.com/global/support/download/firmware/cameras/">official site</a>.</p>
+
+<img src="usbstr.png" alt="USBSTR.TXT">
+
 </body>
 </html>
