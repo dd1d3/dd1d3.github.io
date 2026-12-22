@@ -29,13 +29,60 @@
 
 <img src="files.png" alt="extracted files">  
 
-<p>In one of the txt files (ALCSTR.TXT) there is the string SPCA6350ALCv1, which confirms the SoC. After I took the camera apart, I also found spca6350 on the SoC on the board, but after the a I have other numbers and letters instead of LCv1. Im not sure what LCv1 means.</p>
+<p>In one of the txt files (ALCSTR.TXT) there is the string SPCA6350ALCv1, which confirms the SoC. After I took the camera apart, I also found spca6350 on the SoC on the board, but after the a I have other numbers and letters instead of LCv1. Im not sure what LCv1 means</p>
 
 <img src="alcstr.png" alt="ALCSTR.TXT">
 
 <p>It gets more interesting in another file (USBSTR.TXT). There is SIDC_MODEL = "FinePix XP130 XP131 XP135". This means the XP131 and XP135 might have the same firmware, but Im not sure. If anyone is interested, all the firmware files are available on the <a href="https://www.fujifilm-x.com/global/support/download/firmware/cameras/">official site</a>.</p>
 
 <img src="usbstr.png" alt="USBSTR.TXT">
+
+<h2>Ghidra</h2>
+
+<p>I opened the firmware in Ghidra as Raw Binary. In the language field I set MIPS:LE:32:default:default, this is MIPS 32 little endian</p>
+
+<img src="ghidra_import.png" alt="Ghidra">
+
+<h3>Before</h3>
+
+<p>This is how it looked before I set the right base address. The addresses are small (016b7444 and so on), Ghidra writes warnings about bad instruction data and in the middle of the function there is halt_baddata(). The constant 0x80940000 is just a number, Ghidra doesnt see a string there and the xrefs dont work</p>
+
+<img src="before.png" alt="Ghidra before">
+
+<h3>After</h3>
+
+<p>After I set the base address to 0x80000000 the addresses became normal. Now the strings show up, for example PTP_REQUEST_GET_DEV_INFO, External_Memory and Internal_Memory. The PTP opcodes (0x1001, 0x1002, 0x1003, 0x1005, 0x100c) are easy to see and the code is much cleaner</p>
+
+<img src="after.png" alt="Ghidra after">
+
+<h3>FUN_8023f754</h3>
+
+<p>This function has a lot of strings about Boot Area, FW0 Area and FW1 Area, so I started with it. I changed nothing in it yet, only read it</p>
+
+<img src="decompel1.png" alt="FUN_8023f754 start">
+
+<p>At the start it makes a small array of 3 numbers: 0, 0x2000 and 0x4000. Then it allocates 0x8000 bytes (I think FUN_80019880 is malloc). I think these 3 numbers are 3 places in the flash where the same data is stored, but Im not sure</p>
+
+<img src="decompel2.png" alt="Boot Area loop">
+
+<p>Then there is a loop that runs 3 times. Each time it reads something into the buffer and checks 2 things. First, the short at offset 8 must be -0x4111, which is 0xBEEF. If not, it prints "Boot Area[%d] DRAM PARA error". Second, it calculates some value and compares it with the int at offset 0x10. If they are different, it prints "Boot Area[%d] DRAM PARA Checksum"</p>
+
+<img src="decompel3.png" alt="Reading the header">
+
+<p>When the first copy passes both checks, the function takes some values from the buffer: from offset 0xC (size, I think it is in sectors after the shift by 9), from 0x14 and from 0x18 (they are used later to compare with calculated values). It also remembers the number of the good copy in uVar6, 0xff means no good copy yet</p>
+
+<p>Below there are loops with "Update Boot Area %d" and "Write System info %d". Each of them just calls Print<p>
+  
+<img src="decompel4.png" alt="FW0 Area">
+
+<p>Next part is FW0. For each of the 3 copies it adds 0x21 to the number, reads 0x40 of something, calculates the value and compares it with the one from offset 0x14. If it is different it prints "FW0 Area[%d] Checksum error". If none of the 3 copies is good it prints "FW0 Area Crash !"</p>
+
+<img src="decompel5.png" alt="FW1 Area">
+
+<p>The last part is FW1, the same idea. It takes the size from the header minus 0x40, adds 0x40 to each number, reads, calculates and compares with the value from offset 0x18. If something is wrong it prints "FW1 Area[%d] Checksum error" or "FW1 Area Crash !". At the end FUN_800199b4 is called with the buffer</p>
+  
+<p>At the end the function calls FUN_80004adc(logs) with one of the "Crash !" strings. I think it prints it to the log, but Im not sure</p>
+
 
 </body>
 </html>
