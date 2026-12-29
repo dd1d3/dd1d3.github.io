@@ -71,7 +71,7 @@
 
 <p>When the first copy passes both checks, the function takes some values from the buffer: from offset 0xC (size, I think it is in sectors after the shift by 9), from 0x14 and from 0x18 (they are used later to compare with calculated values). It also remembers the number of the good copy in uVar6, 0xff means no good copy yet</p>
 
-<p>Below there are loops with "Update Boot Area %d" and "Write System info %d". Each of them just calls Print<p>
+<p>Below there are loops with "Update Boot Area %d" and "Write System info %d". Each of them just calls Print</p>
   
 <img src="decompel4.png" alt="FW0 Area">
 
@@ -83,7 +83,7 @@
   
 <p>At the end the function calls FUN_80004adc(logs) with one of the "Crash !" strings. I think it prints it to the log, but Im not sure</p>
 
-<h3>FUN_804cb008<h3>
+<h3>FUN_804cb008</h3>
 
 <p>This function is ptp handler</p>
 
