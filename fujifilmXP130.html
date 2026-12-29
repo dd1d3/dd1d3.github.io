@@ -83,6 +83,43 @@
   
 <p>At the end the function calls FUN_80004adc(logs) with one of the "Crash !" strings. I think it prints it to the log, but Im not sure</p>
 
+<h3>FUN_804a5b74<h3>
 
+<p>This function is ptp handler</p>
+
+<img src="ptp_handler.png" alt="ptp_handler">
+
+<p>Opcode 0x9001 writes directly into the response buffer (piVar12). It sets the size field at offset 0 to 0x18, the param count at offset 4 to 6, the response code at offset 6 to 0x2001(PTP_RC_OK), then fills the payloa: offset 8 gets the transaction id from param_2+8, offset 12 gets 1, offset 16 gets 0x280, offset 20 gets 0x168, offset 24 and 28 get 0. So the only non-zero payload values besides the transaction id and the fixed 1 are 0x280 and 0x168 (640 and 360 in decimal)</p>
+
+<img src="opcode1.png" alt="opcode">
+
+<p>Opcode 0x901a checks a state variable (_DAT_80efdc1c) before doing anything, and also reads another global (_DAT_80edb534) into iVar6 right at the start. If the state is 0 or 1, it sets size to 0x10, param count to 6, response code to 0x2001 and returns, so on the first call nothing from iVar6 is used yet. If the state is 2, it only changes the state to 3 and returns, nothing else happens. If the state is 3, it sets param count to 3, response code to another global (_DAT_80edb518, not a fixed value this time), size to iVar6 + 6, and copies the transaction id. So this opcode needs to be called a few times before it fills the size and code fields from those other globals</p>
+
+<img src="opcode2.png" alt="opcode">
+<img src="response.png" alt="response">
+
+<p>Opcode 0x9016 (and 0x9b01, same code) does not touch piVar12 at all. It reads 2 values from the request params (param_2+0xc and param_2+0x10), calls FUN_8003582c with DAT_809e89ea, stores the result in DAT_80a30d78, and logs all 3 values with the string VENDOR_PTPIP_OP_ZoomControl</p>
+
+<img src="opcode3.png" alt="opcode">
+<img src="sameopcode.png" alt="opcode">
+
+<p>Opcode 0x9a02 also does not touch piVar12. It zeroes a small local struct, sets the first field to 5, then based on another global (DAT_80a0abec being 0, 1 or 2) sets a second value to 3, 2 or 1, combines both into one field with CONCAT12, and logs one byte of that field with Device_Status.Battery_Level = %d</p>
+
+<img src="opcode4.png" alt="opcode">
+<img src="func.png" alt="func">
+
+<p>Opcode 0x9020 and 0x9b11 (remainSec) do write the normal header into piVar12 (size 0xc, param count 3, code 0x2001, transaction id), then call FUN_802f742c with a pointer (PTR_DAT_80a0a558), the address of a local variable and the number 1, and log that local variable as remainSec = %d. The value itself is only logged, it is not copied into piVar12</p>
+
+<img src="opcode5.png" alt="opcode">
+<img src="opcode5same.png" alt="func">
+
+<p>Opcode 0x9207 (remainsize) only sets the response code field in piVar12 and leaves the rest alone, then calls FUN_802f7858 with 4 arguments to fill a local variable, and logs it as remainsize = %d</p>
+
+<img src="opcode6.png" alt="opcode">
+<img src="opcode6same.png" alt="func">
+
+<p>Opcode 0x90c2 writes the normal header into piVar12, then reads one param from the request (param_2+0xc). If it is 1 it logs the WIFI_APCMD_CHANGE_REMOTE... string, if it is 0 it logs the WIFI_APCMD_CHANGE_CAMERA... string, any other value just returns without logging</p>
+
+<img src="opcode7.png" alt="opcode">
 </body>
 </html>
